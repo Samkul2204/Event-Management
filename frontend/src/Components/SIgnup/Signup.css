@@ -1,0 +1,644 @@
+/* ============================================================
+   HARMONI EVENT MANAGEMENT — SIGNUP PAGE
+   Mirrors Login.css exactly:
+   - Same bg-overlay gradient (smooth left-dark, no hard split)
+   - Same transparent form panel (no backdrop-filter)
+   - Same input styles, label cutout, social buttons
+   - su- prefix on all classes to avoid any collision
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Cormorant+Garamond:wght@600;700&display=swap');
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --su-gold:           #facc15;
+  --su-gold-hover:     #fde047;
+  --su-gold-glow:      rgba(250, 204, 21, 0.22);
+  --su-gold-border:    rgba(250, 204, 21, 0.32);
+  --su-gold-badge-bg:  rgba(250, 204, 21, 0.10);
+  --su-gold-badge-bd:  rgba(250, 204, 21, 0.28);
+
+  --su-black:          #080808;
+  --su-black-solid:    #0d0d0d;
+
+  --su-input-bg:       rgba(10, 10, 10, 0.55);
+  --su-input-bg-h:     rgba(10, 10, 10, 0.70);
+  --su-input-border:   rgba(255, 255, 255, 0.13);
+  --su-input-border-h: rgba(255, 255, 255, 0.24);
+
+  --su-text-white:     #ffffff;
+  --su-text-soft:      rgba(255, 255, 255, 0.78);
+  --su-text-muted:     rgba(255, 255, 255, 0.44);
+  --su-text-dim:       rgba(255, 255, 255, 0.20);
+
+  --su-error-bg:       rgba(239, 68, 68, 0.12);
+  --su-error-border:   rgba(239, 68, 68, 0.32);
+  --su-error-text:     #fca5a5;
+
+  --su-font-body:      'DM Sans', sans-serif;
+  --su-font-display:   'Cormorant Garamond', serif;
+
+  --su-r-sm:   8px;
+  --su-r-md:  12px;
+  --su-r-lg:  16px;
+  --su-ease:  cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ─────────────────────────────────────────────────────────
+   PAGE SHELL
+───────────────────────────────────────────────────────── */
+
+.su-page {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+  font-family: var(--su-font-body);
+  background: var(--su-black);
+}
+
+
+/* ─────────────────────────────────────────────────────────
+   BACKGROUND  (z-index: 0)
+   Single static image + same cinematic overlay as Login.
+───────────────────────────────────────────────────────── */
+
+.su-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.su-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/*
+  Identical gradient logic to Login's .bg-overlay:
+  Left side darkens smoothly to 0.88 so form text is legible
+  with NO visible hard panel boundary.
+  Bottom vignette protects the right-side info text.
+*/
+.su-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to right,
+      rgba(8,8,8,0.88)  0%,
+      rgba(8,8,8,0.72) 22%,
+      rgba(8,8,8,0.42) 44%,
+      rgba(8,8,8,0.10) 64%,
+      rgba(8,8,8,0.00) 80%
+    ),
+    linear-gradient(
+      to top,
+      rgba(8,8,8,0.78)  0%,
+      rgba(8,8,8,0.18) 30%,
+      transparent       55%
+    );
+}
+
+
+/* ─────────────────────────────────────────────────────────
+   LEFT COLUMN — Form  (z-index: 2, fully transparent)
+   Signup has more fields so we allow vertical scroll on
+   very short viewports, but on normal screens it fits fine.
+───────────────────────────────────────────────────────── */
+
+.su-left {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 45%;
+  display: flex;
+  flex-direction: column;
+  padding: 2.2rem 3.2rem;
+  background: transparent;
+  overflow-y: auto;
+  /* Entrance animation — identical to Login */
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 0.65s var(--su-ease), transform 0.65s var(--su-ease);
+}
+
+/* Hide scrollbar while still scrollable */
+.su-left::-webkit-scrollbar { width: 0; }
+
+.su-page.mounted .su-left {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+
+/* ── Brand ── */
+
+.su-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  margin-bottom: 2.2rem;
+  flex-shrink: 0;
+}
+
+.su-brand-logo-ring {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--su-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 5px var(--su-gold-glow);
+}
+
+.su-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.su-brand-name {
+  font-family: var(--su-font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--su-gold);
+  letter-spacing: 0.01em;
+}
+
+.su-brand-sub {
+  font-size: 0.60rem;
+  font-weight: 500;
+  color: var(--su-text-muted);
+  letter-spacing: 2.8px;
+  text-transform: uppercase;
+}
+
+
+/* ── Form wrapper ── */
+
+.su-form-wrap {
+  display: flex;
+  flex-direction: column;
+  max-width: 400px;
+  width: 100%;
+}
+
+.su-heading {
+  font-family: var(--su-font-display);
+  font-size: 2.7rem;
+  font-weight: 700;
+  color: var(--su-text-white);
+  line-height: 1.05;
+  margin-bottom: 0.4rem;
+  letter-spacing: -0.01em;
+}
+
+.su-desc {
+  color: var(--su-text-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin-bottom: 1.6rem;
+}
+
+.su-form { width: 100%; }
+
+
+/* ── Error banner ── */
+
+.su-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  background: var(--su-error-bg);
+  border: 1px solid var(--su-error-border);
+  color: var(--su-error-text);
+  padding: 0.72rem 0.95rem;
+  border-radius: var(--su-r-sm);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin-bottom: 1.2rem;
+  animation: su-shake 0.32s ease;
+}
+
+@keyframes su-shake {
+  0%,100% { transform: translateX(0);    }
+  25%     { transform: translateX(-5px); }
+  75%     { transform: translateX( 5px); }
+}
+
+
+/* ── Two-column grid for name + mobile ── */
+
+.su-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+
+/* ── Field groups ── */
+
+.su-field {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+/*
+  Floating label with text-shadow cutout — identical to Login.
+  Four layered shadows so label reads over input border
+  without any solid background rectangle.
+*/
+.su-label {
+  position: absolute;
+  top: -0.50rem;
+  left: 0.88rem;
+  padding: 0 0.26rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--su-text-muted);
+  z-index: 1;
+  transition: color 0.2s;
+  text-shadow:
+    0 0  4px rgba(8,8,8,1),
+    0 0  9px rgba(8,8,8,1),
+    0 0 18px rgba(8,8,8,0.96),
+    0 0 30px rgba(8,8,8,0.88);
+}
+
+.su-field:focus-within .su-label {
+  color: var(--su-gold);
+}
+
+.su-input {
+  width: 100%;
+  padding: 0.88rem 1.1rem;
+  background: var(--su-input-bg);
+  border: 1px solid var(--su-input-border);
+  border-radius: var(--su-r-md);
+  color: var(--su-text-white);
+  font-family: var(--su-font-body);
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.22s, background 0.22s, box-shadow 0.22s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.su-input::placeholder { color: var(--su-text-dim); }
+
+.su-input:hover {
+  background: var(--su-input-bg-h);
+  border-color: var(--su-input-border-h);
+}
+
+.su-input:focus {
+  background: var(--su-input-bg-h);
+  border-color: var(--su-gold-border);
+  box-shadow: 0 0 0 3px var(--su-gold-glow);
+}
+
+/* Autofill override */
+.su-input:-webkit-autofill,
+.su-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 100px #0d0d0d inset;
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 9999s;
+}
+
+/* Select dropdown — gold chevron arrow */
+.su-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23facc15' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.6rem;
+  cursor: pointer;
+}
+
+.su-select option {
+  background: #111111;
+  color: #ffffff;
+}
+
+
+/* ── Password wrapper ── */
+
+.su-pwd-wrap { position: relative; }
+
+.su-pwd-wrap .su-input { padding-right: 3rem; }
+
+.su-toggle-pwd {
+  position: absolute;
+  right: 0.88rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--su-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem;
+  border-radius: 4px;
+  transition: color 0.2s;
+  line-height: 1;
+}
+.su-toggle-pwd:hover { color: var(--su-gold); }
+
+
+/* ── Create Account button ── */
+
+.su-submit-btn {
+  width: 100%;
+  padding: 0.98rem;
+  background: var(--su-gold);
+  border: none;
+  border-radius: var(--su-r-md);
+  color: #080808;
+  font-family: var(--su-font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(250,204,21,0.32);
+  transition: background 0.2s, transform 0.2s var(--su-ease), box-shadow 0.2s, opacity 0.2s;
+  margin-top: 0.2rem;
+}
+
+.su-submit-btn:hover:not(:disabled) {
+  background: var(--su-gold-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(250,204,21,0.44);
+}
+.su-submit-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(250,204,21,0.26);
+}
+.su-submit-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+
+/* ── Spinner ── */
+
+.su-spinner-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.su-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2.5px solid rgba(8,8,8,0.20);
+  border-top-color: #080808;
+  border-radius: 50%;
+  animation: su-spin 0.68s linear infinite;
+  flex-shrink: 0;
+  display: inline-block;
+}
+@keyframes su-spin { to { transform: rotate(360deg); } }
+
+
+/* ── Sign in link ── */
+
+.su-login-text {
+  margin-top: 1.2rem;
+  text-align: center;
+  color: var(--su-text-muted);
+  font-size: 0.86rem;
+}
+
+.su-login-link {
+  color: var(--su-gold);
+  font-weight: 700;
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+.su-login-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+/* ── OR Divider ── */
+
+.su-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 1.2rem 0 1rem;
+  color: var(--su-text-dim);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.su-divider::before,
+.su-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--su-input-border);
+}
+
+
+/* ── Social buttons — 3-column like Login ── */
+
+.su-social-btns {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.su-social-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0.72rem 0.4rem;
+  background: var(--su-input-bg);
+  border: 1px solid var(--su-input-border);
+  border-radius: var(--su-r-md);
+  color: var(--su-text-soft);
+  font-family: var(--su-font-body);
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s var(--su-ease);
+}
+
+.su-social-btn:hover {
+  background: var(--su-input-bg-h);
+  border-color: var(--su-gold-border);
+  color: var(--su-text-white);
+  transform: translateY(-2px);
+}
+.su-social-btn:active { transform: translateY(0); }
+
+/* Branded icon backgrounds */
+.su-social-icon-wrap {
+  width: 27px;
+  height: 27px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.su-social-icon-wrap.google   { background: #ffffff; }
+.su-social-icon-wrap.apple    { background: #1c1c1e; }
+.su-social-icon-wrap.linkedin { background: #0A66C2; }
+
+
+/* ─────────────────────────────────────────────────────────
+   RIGHT COLUMN — Static info  (z-index: 2)
+───────────────────────────────────────────────────────── */
+
+.su-right {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.su-right-info {
+  padding: 2rem 2.8rem 2.8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.38rem;
+  max-width: 340px;
+  text-align: center;
+}
+
+.su-right-badge {
+  display: inline-block;
+  font-size: 0.60rem;
+  font-weight: 700;
+  letter-spacing: 2.8px;
+  text-transform: uppercase;
+  color: var(--su-gold);
+  background: var(--su-gold-badge-bg);
+  border: 1px solid var(--su-gold-badge-bd);
+  padding: 0.28rem 0.9rem;
+  border-radius: 50px;
+  margin-bottom: 0.25rem;
+}
+
+.su-right-title {
+  font-family: var(--su-font-display);
+  font-size: 2.55rem;
+  font-weight: 700;
+  color: var(--su-text-white);
+  line-height: 1.12;
+  text-shadow: 0 2px 24px rgba(0,0,0,0.55);
+}
+
+.su-right-caption {
+  color: rgba(255,255,255,0.62);
+  font-size: 0.88rem;
+  font-style: italic;
+  line-height: 1.55;
+  max-width: 270px;
+}
+
+
+/* ─────────────────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────────────────── */
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .su-left      { flex: 0 0 52%; padding: 2rem 2.6rem; }
+  .su-heading   { font-size: 2.3rem; }
+  .su-right-title { font-size: 2.1rem; }
+}
+
+/* Mobile — stack vertically */
+@media (max-width: 768px) {
+  .su-page { flex-direction: column; min-height: 100vh; }
+
+  .su-bg {
+    position: relative;
+    height: 36vh;
+  }
+
+  .su-bg-overlay {
+    background: linear-gradient(
+      to bottom,
+      rgba(8,8,8,0.15)  0%,
+      rgba(8,8,8,0.82) 100%
+    );
+  }
+
+  .su-right {
+    position: absolute;
+    inset: 0;
+    height: 36vh;
+    z-index: 2;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .su-right-info {
+    padding: 1rem 1.5rem 1.6rem;
+    max-width: 100%;
+    align-items: center;
+  }
+
+  .su-left {
+    position: relative;
+    flex: 1;
+    padding: 2rem 1.8rem;
+    align-items: center;
+    background: var(--su-black-solid);
+    border-top: 1px solid var(--su-input-border);
+    overflow-y: auto;
+  }
+
+  .su-form-wrap { max-width: 100%; width: 100%; }
+
+  /* Label on solid panel — use real background instead of text-shadow trick */
+  .su-label {
+    text-shadow: none;
+    background: var(--su-black-solid);
+  }
+
+  .su-brand     { justify-content: center; }
+  .su-heading,
+  .su-desc      { text-align: center; }
+
+  .su-two-col   { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media (max-width: 480px) {
+  .su-left        { padding: 1.8rem 1.2rem; }
+  .su-heading     { font-size: 2rem; }
+  .su-input       { font-size: 16px; } /* prevent iOS zoom */
+  .su-right-title { font-size: 1.75rem; }
+  .su-social-btns { gap: 0.45rem; }
+  .su-social-btn  { font-size: 0.72rem; padding: 0.65rem 0.3rem; }
+}
